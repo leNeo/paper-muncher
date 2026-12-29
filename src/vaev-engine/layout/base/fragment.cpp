@@ -589,6 +589,9 @@ export struct BoxFragment : Fragment {
     BoxMetrics metrics;
     Opt<UsedBorders> usedBorders;
 
+    // The lines of the box which are in this fragment, when they are not all in it.
+    Opt<Rc<Gfx::Prose>> fragmentedProse = NONE;
+
     BoxFragment(Box& box, BoxMetrics metrics = {}, Vec<Rc<Fragment>> children = {})
         : Fragment(box, std::move(children)), metrics(metrics) {}
 
@@ -756,7 +759,7 @@ export struct BoxFragment : Fragment {
             if (auto clip = overflowClip())
                 g.clip(clip->round().cast<f64>());
             g.origin(contentBox().topStart().cast<f64>());
-            g.fill(prose);
+            g.fill(fragmentedProse.unwrapOr(prose));
             g.pop();
         }
 
